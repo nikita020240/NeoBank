@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoBank — Онлайн-банк</title>
+<style>
+:root{
+  --bg:#0b0f19; --card:#131a2a; --card2:#1a2338; --border:#243049;
+  --text:#e8edf7; --muted:#8a97b1; --accent:#6366f1; --accent2:#8b5cf6;
+  --green:#22c55e; --red:#ef4444; --yellow:#f59e0b;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,'Inter',sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(700px 460px at 8% -10%, rgba(99,102,241,.28), transparent 62%),
+    radial-gradient(800px 520px at 108% 8%, rgba(139,92,246,.22), transparent 62%),
+    radial-gradient(600px 400px at 50% 120%, rgba(34,197,94,.10), transparent 60%);
+}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+.ok{color:var(--green)}
+h1{font-size:24px;font-weight:700;letter-spacing:-.4px}
+h2{font-size:17px;font-weight:650;margin-bottom:14px}
+h3{font-size:16px;font-weight:650}
+
+/* ============ SITE / LANDING ============ */
+#siteScreen{position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column}
+.site-head{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; gap:28px;
+  padding:14px 40px;
+  background:rgba(11,15,25,.72); border-bottom:1px solid var(--border);
+  backdrop-filter:blur(14px);
+}
+.site-head .logo{font-size:22px}
+.site-nav{display:flex; gap:24px; margin-left:14px; flex:1}
+.site-nav a{color:var(--muted); text-decoration:none; font-size:14px; font-weight:550; transition:.18s; white-space:nowrap}
+.site-nav a:hover{color:var(--text)}
+.site-actions{display:flex; gap:10px; margin-left:auto}
+
+.hero{
+  padding:72px 40px 56px; max-width:1180px; margin:0 auto; width:100%;
+  display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:center;
+}
+.hero h1{font-size:52px; line-height:1.05; letter-spacing:-2px; font-weight:800; margin-bottom:22px}
+.hero h1 .grad{background:linear-gradient(90deg,#818cf8,#c084fc,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--muted); font-size:16.5px; line-height:1.65; margin-bottom:30px; max-width:520px}
+.hero-cta{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:26px}
+.hero-cta .btn{padding:14px 26px; font-size:15px}
+.hero-trust{display:flex; gap:22px; flex-wrap:wrap; font-size:13px; color:var(--muted)}
+.hero-trust span{display:flex; align-items:center; gap:7px}
+.hero-trust b{color:var(--text)}
+
+.hero-visual{display:flex; justify-content:center; perspective:1200px}
+.hero-card{
+  width:100%; max-width:400px; aspect-ratio:1.586; border-radius:22px; padding:26px;
+  background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#a855f7);
+  box-shadow:0 50px 90px -34px rgba(124,58,237,.95), 0 0 0 1px rgba(255,255,255,.08) inset;
+  display:flex; flex-direction:column; justify-content:space-between;
+  position:relative; overflow:hidden;
+  transform:rotate(-4deg);
+  animation:float 7s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-14px)}}
+.hero-card::after{
+  content:''; position:absolute; width:300px; height:300px; border-radius:50%;
+  background:rgba(255,255,255,.10); right:-110px; top:-130px;
+}
+.hero-card .hc-top{display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:1}
+.hero-card .hc-chip{width:44px; height:32px; border-radius:7px; background:linear-gradient(135deg,#fcd34d,#f59e0b); box-shadow:0 0 0 1px rgba(0,0,0,.15) inset}
+.hero-card .hc-brand{font-weight:800; letter-spacing:-.5px; font-size:17px}
+.hero-card .hc-num{font-size:17px; letter-spacing:2.5px; font-weight:600; position:relative; z-index:1}
+.hero-card .hc-bottom{display:flex; justify-content:space-between; align-items:flex-end; position:relative; z-index:1}
+.hero-card .hc-bottom small{display:block; font-size:9.5px; letter-spacing:1px; opacity:.7; text-transform:uppercase; margin-bottom:3px}
+.hero-card .hc-bottom b{font-size:13px; font-weight:650}
+.hero-card .hc-bal{text-align:right}
+.hero-card .hc-bal b{font-size:18px}
+
+.section{max-width:1180px; margin:0 auto; padding:56px 40px; width:100%}
+.section-head{margin-bottom:34px}
+.section-head h2{font-size:32px; font-weight:800; letter-spacing:-1px; margin-bottom:10px}
+.section-head p{color:var(--muted); font-size:15.5px}
+.feat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px}
+.feat{
+  background:linear-gradient(180deg, rgba(26,35,56,.72), rgba(19,26,42,.9));
+  border:1px solid var(--border); border-radius:var(--radius); padding:26px;
+  transition:.22s;
+}
+.feat:hover{transform:translateY(-4px); border-color:rgba(99,102,241,.45); box-shadow:0 24px 50px -24px rgba(99,102,241,.6)}
+.feat-ic{
+  width:48px; height:48px; border-radius:14px; display:grid; place-items:center;
+  font-size:22px; margin-bottom:16px;
+  background:linear-gradient(135deg, rgba(99,102,241,.25), rgba(139,92,246,.15));
+  border:1px solid rgba(99,102,241,.3);
+}
+.feat h3{margin-bottom:9px; font-size:16.5px}
+.feat p{color:var(--muted); font-size:14px; line-height:1.6}
+
+.stats-band{
+  max-width:1180px; margin:0 auto; width:100%; padding:0 40px;
+}
+.stats-band-inner{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:24px;
+  background:linear-gradient(135deg, rgba(79,70,229,.22), rgba(168,85,247,.14));
+  border:1px solid rgba(99,102,241,.3); border-radius:24px; padding:34px 36px;
+}
+.stats-band b{display:block; font-size:32px; font-weight:800; letter-spacing:-1.2px;
+  background:linear-gradient(90deg,#a5b4fc,#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats-band span{color:var(--muted); font-size:13.5px}
+
+.tariff-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px}
+.tariff{
+  background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px;
+  display:flex; flex-direction:column; gap:14px; position:relative; transition:.22s;
+}
+.tariff:hover{transform:translateY(-4px); border-color:rgba(139,92,246,.5)}
+.tariff.pop{border-color:rgba(139,92,246,.6); background:linear-gradient(180deg, rgba(139,92,246,.14), rgba(19,26,42,.95))}
+.tariff .tag{position:absolute; top:-11px; right:22px; font-size:11px; font-weight:700;
+  padding:5px 12px; border-radius:20px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff}
+.tariff h3{font-size:18px}
+.tariff .price{font-size:32px; font-weight:800; letter-spacing:-1.2px}
+.tariff .price small{font-size:13px; font-weight:500; color:var(--muted)}
+.tariff ul{list-style:none; display:flex; flex-direction:column; gap:10px; margin:6px 0 8px; flex:1}
+.tariff li{display:flex; gap:10px; font-size:13.5px; color:var(--muted); align-items:flex-start}
+.tariff li::before{content:'✓'; color:var(--green); font-weight:800; flex-shrink:0}
+
+.faq{display:flex; flex-direction:column; gap:12px; max-width:820px}
+.faq details{
+  background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 20px;
+  transition:.2s;
+}
+.faq details[open]{border-color:rgba(99,102,241,.4)}
+.faq summary{cursor:pointer; font-weight:600; font-size:14.5px; list-style:none; display:flex; justify-content:space-between; gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+'; color:var(--muted); font-size:18px; line-height:1}
+.faq details[open] summary::after{content:'−'}
+.faq p{color:var(--muted); font-size:13.5px; line-height:1.65; margin-top:12px}
+
+.site-footer{
+  margin-top:auto; border-top:1px solid var(--border);
+  padding:34px 40px; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  max-width:1180px; width:100%; margin-left:auto; margin-right:auto; align-items:center;
+}
+.site-footer .muted{font-size:13px}
+.footer-links{display:flex; gap:22px; flex-wrap:wrap}
+.footer-links a{color:var(--muted); text-decoration:none; font-size:13px; transition:.18s}
+.footer-links a:hover{color:var(--text)}
+
+/* ============ AUTH ============ */
+#authScreen{
+  position:relative; z-index:1; min-height:100vh;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.auth-card{
+  width:100%; max-width:410px;
+  background:linear-gradient(180deg, rgba(26,35,56,.92), rgba(19,26,42,.96));
+  border:1px solid var(--border); border-radius:24px;
+  padding:32px; box-shadow:0 30px 80px -20px rgba(0,0,0,.7);
+  backdrop-filter:blur(12px);
+  animation:pop .45s cubic-bezier(.2,.9,.3,1.2);
+  position:relative;
+}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.logo{
+  font-size:26px; font-weight:800; letter-spacing:-1px;
+  background:linear-gradient(90deg,#818cf8,#c084fc);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.auth-back{
+  position:absolute; top:16px; right:16px;
+  background:transparent; border:none; color:var(--muted); cursor:pointer;
+  font-size:12.5px; font-family:inherit; padding:6px 10px; border-radius:8px; transition:.18s;
+}
+.auth-back:hover{background:var(--card2); color:var(--text)}
+.auth-card .sub{color:var(--muted); font-size:13.5px; margin:6px 0 22px}
+.tabs{display:flex; background:var(--bg); border-radius:12px; padding:4px; margin-bottom:22px}
+.tab{
+  flex:1; padding:10px; border:none; background:transparent; color:var(--muted);
+  font-size:14px; font-weight:600; border-radius:9px; cursor:pointer; transition:.2s;
+  font-family:inherit;
+}
+.tab.active{background:var(--card2); color:var(--text); box-shadow:0 2px 10px rgba(0,0,0,.3)}
+form{display:flex; flex-direction:column; gap:12px}
+input, select{
+  width:100%; padding:13px 15px; border-radius:12px;
+  background:var(--bg); border:1px solid var(--border);
+  color:var(--text); font-size:14.5px; font-family:inherit;
+  outline:none; transition:.2s;
+}
+input:focus, select:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+input::placeholder{color:#5b6784}
+.btn{
+  border:none; border-radius:12px; padding:12px 18px;
+  font-size:14px; font-weight:650; font-family:inherit;
+  cursor:pointer; transition:.18s; white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  text-decoration:none;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff; box-shadow:0 8px 24px -8px rgba(99,102,241,.8);
+}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{background:var(--card2); color:var(--text); border:1px solid var(--border)}
+.btn.ghost:hover{background:#222d47}
+.btn.danger{background:rgba(239,68,68,.14); color:#fca5a5; border:1px solid rgba(239,68,68,.3)}
+.btn.danger:hover{background:rgba(239,68,68,.24)}
+.btn.success{background:rgba(34,197,94,.14); color:#86efac; border:1px solid rgba(34,197,94,.3)}
+.btn.success:hover{background:rgba(34,197,94,.24)}
+.btn.sm{padding:8px 12px; font-size:12.5px; border-radius:9px}
+.btn.block{width:100%}
+.hint{font-size:12px; color:var(--muted); text-align:center; margin-top:4px; line-height:1.5}
+.error{color:#fca5a5; font-size:13px; min-height:18px; text-align:center}
+
+/* ============ APP LAYOUT ============ */
+#appScreen{position:relative; z-index:1; display:flex; min-height:100vh}
+.sidebar{
+  width:250px; flex-shrink:0; padding:26px 18px;
+  background:rgba(19,26,42,.75); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; gap:26px;
+  backdrop-filter:blur(14px);
+  position:sticky; top:0; height:100vh;
+}
+#nav{display:flex; flex-direction:column; gap:5px; flex:1}
+.nav-item{
+  display:flex; align-items:center; gap:12px;
+  padding:11px 14px; border-radius:11px; border:none; cursor:pointer;
+  background:transparent; color:var(--muted); font-size:14px; font-weight:550;
+  font-family:inherit; text-align:left; transition:.18s; width:100%;
+}
+.nav-item:hover{background:var(--card2); color:var(--text)}
+.nav-item.active{
+  background:linear-gradient(135deg, rgba(99,102,241,.22), rgba(139,92,246,.14));
+  color:#c7d2fe; border:1px solid rgba(99,102,241,.3);
+}
+.nav-item .ic{font-size:16px; width:20px; text-align:center}
+.user-box{
+  border-top:1px solid var(--border); padding-top:16px;
+  display:flex; flex-direction:column; gap:12px;
+}
+#sidebarUser{display:flex; align-items:center; gap:11px}
+#sidebarUser b{font-size:13.5px; display:block; line-height:1.3}
+#sidebarUser .muted{font-size:11.5px}
+.avatar{
+  width:38px; height:38px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid; place-items:center; font-weight:700; font-size:15px; color:#fff;
+}
+.avatar.sm{width:32px; height:32px; font-size:13px}
+
+.main{flex:1; padding:32px; max-width:100%; overflow-x:hidden}
+.page-head{margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap}
+.page-head .muted{font-size:13.5px; margin-top:5px}
+
+/* ============ CARDS ============ */
+.card{
+  background:linear-gradient(180deg, rgba(26,35,56,.8), rgba(19,26,42,.9));
+  border:1px solid var(--border); border-radius:var(--radius);
+  padding:22px; margin-bottom:18px;
+}
+.grid{display:grid; grid-template-columns:1.6fr 1fr; gap:18px; margin-bottom:18px}
+.grid-3{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; margin-bottom:18px}
+.balance-card{
+  background:linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a855f7 100%);
+  border:none; position:relative; overflow:hidden;
+  box-shadow:0 20px 50px -18px rgba(124,58,237,.75);
+}
+.balance-card::after{
+  content:''; position:absolute; width:280px; height:280px; border-radius:50%;
+  background:rgba(255,255,255,.09); right:-90px; top:-110px;
+}
+.balance-card .muted{color:rgba(255,255,255,.72)}
+.balance{font-size:38px; font-weight:800; letter-spacing:-1.5px; margin:8px 0 20px; color:#fff}
+.row{display:flex; flex-wrap:wrap}
+.gap{gap:10px}
+.kv{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv span{color:var(--muted)}
+
+.stat-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px}
+.stat-card .label{color:var(--muted); font-size:12.5px; margin-bottom:8px}
+.stat-card .value{font-size:26px; font-weight:750; letter-spacing:-.6px}
+.stat-card .value.g{color:var(--green)}
+.stat-card .value.r{color:var(--red)}
+.stat-card .value.p{color:#a78bfa}
+
+/* ============ TRANSACTIONS ============ */
+.tx-list{display:flex; flex-direction:column}
+.tx-row{
+  display:grid; grid-template-columns:40px 1fr auto auto; gap:14px;
+  align-items:center; padding:12px 4px; border-bottom:1px solid var(--border);
+}
+.tx-row:last-child{border-bottom:none}
+.tx-icon{
+  width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+  font-size:16px; font-weight:700;
+}
+.tx-icon.green{background:rgba(34,197,94,.15); color:var(--green)}
+.tx-icon.red{background:rgba(239,68,68,.13); color:#fca5a5}
+.tx-main b{font-size:14px; display:block; font-weight:600}
+.tx-main .muted{font-size:12.5px}
+.tx-amount{font-weight:700; font-size:14.5px; white-space:nowrap}
+.tx-amount.green{color:var(--green)}
+.tx-amount.red{color:#fca5a5}
+.tx-date{font-size:12px; white-space:nowrap}
+.empty{text-align:center; padding:26px; font-size:13.5px}
+
+/* ============ TABLES ============ */
+.table-wrap{overflow-x:auto; padding:0}
+table{width:100%; border-collapse:collapse; font-size:13.5px; min-width:720px}
+th{
+  text-align:left; color:var(--muted); font-weight:650; font-size:11.5px;
+  text-transform:uppercase; letter-spacing:.6px; padding:14px 16px;
+  border-bottom:1px solid var(--border); white-space:nowrap;
+}
+td{padding:13px 16px; border-bottom:1px solid var(--border); vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(99,102,241,.05)}
+.cell-user{display:flex; align-items:center; gap:11px}
+.cell-user b{display:block; font-size:13.5px; font-weight:600}
+.cell-user .muted{font-size:11.5px}
+.actions{display:flex; gap:7px; flex-wrap:wrap}
+.badge{
+  display:inline-block; padding:4px 10px; border-radius:20px;
+  font-size:11.5px; font-weight:650; white-space:nowrap;
+  background:var(--card2); color:var(--muted);
+}
+.badge.green{background:rgba(34,197,94,.15); color:#4ade80}
+.badge.red{background:rgba(239,68,68,.15); color:#fca5a5}
+.badge.purple{background:rgba(139,92,246,.18); color:#c4b5fd}
+
+/* ============ MODAL ============ */
+.modal-backdrop{
+  position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:20px;
+  background:rgba(5,8,15,.72); backdrop-filter:blur(6px);
+  animation:fade .2s;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%; max-width:420px; background:var(--card2);
+  border:1px solid var(--border); border-radius:20px; padding:26px;
+  box-shadow:0 30px 80px rgba(0,0,0,.65);
+  animation:pop .3s cubic-bezier(.2,.9,.3,1.2);
+}
+.modal h3{margin-bottom:16px}
+.modal-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:20px}
+.field{display:block; margin-bottom:12px}
+.field span{display:block; font-size:12.5px; color:var(--muted); margin-bottom:7px}
+
+/* ============ TOASTS ============ */
+#toasts{position:fixed; top:20px; right:20px; z-index:200; display:flex; flex-direction:column; gap:10px}
+.toast{
+  padding:13px 18px; border-radius:12px; font-size:13.5px; font-weight:600;
+  background:var(--card2); border:1px solid var(--border); color:var(--text);
+  box-shadow:0 12px 30px rgba(0,0,0,.5);
+  opacity:0; transform:translateX(40px); transition:.3s cubic-bezier(.2,.9,.3,1.1);
+}
+.toast.show{opacity:1; transform:none}
+.toast.ok{border-color:rgba(34,197,94,.4); background:rgba(34,197,94,.12); color:#86efac}
+.toast.err{border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.12); color:#fca5a5}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr; gap:40px; padding:48px 24px}
+  .hero h1{font-size:40px}
+  .hero-visual{order:-1}
+  .hero-card{max-width:340px}
+  .section{padding:44px 24px}
+  .section-head h2{font-size:26px}
+  .stats-band{padding:0 24px}
+  .site-nav{display:none}
+  .site-head{padding:12px 20px}
+}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  #appScreen{flex-direction:column}
+  .sidebar{width:100%; height:auto; position:static; flex-direction:row; align-items:center; gap:14px; padding:14px 16px; overflow-x:auto}
+  .sidebar .logo{font-size:18px; flex-shrink:0}
+  #nav{flex-direction:row; overflow-x:auto; gap:4px}
+  .nav-item{white-space:nowrap; padding:9px 12px; font-size:13px}
+  .user-box{border:none; padding:0; flex-direction:row; align-items:center; margin-left:auto}
+  #sidebarUser{display:none}
+  .main{padding:18px}
+  .balance{font-size:30px}
+  .tx-row{grid-template-columns:38px 1fr auto; row-gap:4px}
+  .tx-date{display:none}
+  .site-footer{padding:26px 20px; flex-direction:column; text-align:center}
+}
+@media(max-width:520px){
+  .hero h1{font-size:32px; letter-spacing:-1.2px}
+  .site-actions .btn.ghost{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= PUBLIC SITE (LANDING) ================= -->
+<div id="siteScreen">
+  <header class="site-head">
+    <div class="logo">NeoBank</div>
+    <nav class="site-nav">
+      <a href="#features">Возможности</a>
+      <a href="#stats">О банке</a>
+      <a href="#tariffs">Тарифы</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <div class="site-actions">
+      <button class="btn ghost sm" id="siteLoginBtn">Войти</button>
+      <button class="btn primary sm" id="siteOpenBtn">Открыть счёт</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Банк, который<br><span class="grad">живёт в телефоне</span></h1>
+      <p class="lead">Мгновенные переводы, кэшбэк до 15% и вклады под 18% годовых. Откройте счёт за 2 минуты — без визита в отделение.</p>
+      <div class="hero-cta">
+        <button class="btn primary" id="heroOpenBtn">Стать клиентом</button>
+        <button class="btn ghost" id="heroLoginBtn">Войти в интернет-банк</button>
+      </div>
+      <div class="hero-trust">
+        <span>🔒 <b>Защита</b> по стандарту PCI DSS</span>
+        <span>⚡ <b>Переводы</b> за 3 секунды</span>
+        <span>🎧 <b>Поддержка</b> 24/7</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hc-top">
+          <div class="hc-chip"></div>
+          <div class="hc-brand">NeoBank</div>
+        </div>
+        <div class="hc-num">4218 •••• •••• 7842</div>
+        <div class="hc-bottom">
+          <div>
+            <small>Владелец</small>
+            <b>IVAN IVANOV</b>
+          </div>
+          <div class="hc-bal">
+            <small>Баланс</small>
+            <b>5 000 ₽</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <h2>Всё, что нужно от банка</h2>
+      <p>Современные технологии, безопасность и человек на другом конце линии</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat-ic">⚡</div>
+        <h3>Мгновенные переводы</h3>
+        <p>Переводите деньги по логину за секунды — без комиссии и без ожидания.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">🛡️</div>
+        <h3>Безопасность</h3>
+        <p>Шифрование данных, контроль подозрительных операций и защита от мошенничества.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">💰</div>
+        <h3>Кэшбэк до 15%</h3>
+        <p>Возвращайте до 15% с покупок в любимых категориях — каждый месяц.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">📊</div>
+        <h3>Умная аналитика</h3>
+        <p>Отчёты по расходам, лимиты и категории — всё в одном экране.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">🌍</div>
+        <h3>Переводы по миру</h3>
+        <p>Отправляйте деньги в другие страны по выгодному курсу без посредников.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ic">🎧</div>
+        <h3>Поддержка 24/7</h3>
+        <p>Настоящие люди в чате и по телефону — в любое время суток.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-band" id="stats">
+    <div class="stats-band-inner">
+      <div><b>2.4 млн</b><span>клиентов по всей стране</span></div>
+      <div><b>18%</b><span>ставка по вкладам</span></div>
+      <div><b>99.99%</b><span>доступность сервиса</span></div>
+      <div><b>0 ₽</b><span>обслуживание карты</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="tariffs">
+    <div class="section-head">
+      <h2>Тарифы, в которых легко разобраться</h2>
+      <p>Никаких мелких шрифтов — только прозрачные условия</p>
+    </div>
+    <div class="tariff-grid">
+      <div class="tariff">
+        <h3>Старт</h3>
+        <div class="price">0 ₽ <small>/ месяц</small></div>
+        <ul>
+          <li>Бесплатная цифровая карта</li>
+          <li>До 5 переводов в месяц без комиссии</li>
+          <li>Кэшбэк 1%</li>
+          <li>Поддержка в чате</li>
+        </ul>
+        <button class="btn ghost block" data-site-open>Выбрать</button>
+      </div>
+      <div class="tariff pop">
+        <div class="tag">Выбор клиентов</div>
+        <h3>Комфорт</h3>
+        <div class="price">299 ₽ <small>/ месяц</small></div>
+        <ul>
+          <li>Все переводы без комиссии</li>
+          <li>Кэшбэк до 10% в 3 категориях</li>
+          <li>Снятие в любых банкоматах</li>
+          <li>Приоритетная поддержка</li>
+        </ul>
+        <button class="btn primary block" data-site-open>Выбрать</button>
+      </div>
+      <div class="tariff">
+        <h3>Премиум</h3>
+        <div class="price">1 490 ₽ <small>/ месяц</small></div>
+        <ul>
+          <li>Персональный менеджер</li>
+          <li>Кэшбэк до 15% и бизнес-залы</li>
+          <li>Повышенная ставка по вкладам</li>
+          <li>Инвестиции и страхование</li>
+        </ul>
+        <button class="btn ghost block" data-site-open>Выбрать</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="section-head">
+      <h2>Частые вопросы</h2>
+      <p>Коротко о главном — остальное спросите у поддержки</p>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Как открыть счёт в NeoBank?</summary>
+        <p>Нажмите «Открыть счёт», придумайте логин и пароль — и вы клиент. Приветственный бонус 500 ₽ зачислится автоматически.</p>
+      </details>
+      <details>
+        <summary>Сколько стоит обслуживание?</summary>
+        <p>Тариф «Старт» — бесплатный навсегда. Платные тарифы дают повышенный кэшбэк и дополнительные привилегии.</p>
+      </details>
+      <details>
+        <summary>Как быстро приходят переводы?</summary>
+        <p>Мгновенно. Внутри NeoBank переводы по логину выполняются за пару секунд и без комиссии на всех платных тарифах.</p>
+      </details>
+      <details>
+        <summary>Безопасны ли мои деньги?</summary>
+        <p>Да. Мы используем шифрование банковского уровня и круглосуточный мониторинг операций.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div>
+      <div class="logo" style="font-size:20px;margin-bottom:6px">NeoBank</div>
+      <p class="muted">© 2026 NeoBank. Демо-версия интернет-банка.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#features">Возможности</a>
+      <a href="#tariffs">Тарифы</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#" id="footerLogin">Интернет-банк</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= AUTH ================= -->
+<div id="authScreen" class="hidden">
+  <div class="auth-card">
+    <button class="auth-back" id="authBackBtn">← На сайт</button>
+    <div class="logo">NeoBank</div>
+    <p class="sub">Современный онлайн-банк</p>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Вход</button>
+      <button class="tab" data-tab="register">Регистрация</button>
+    </div>
+
+    <form id="loginForm">
+      <input id="loginUsername" placeholder="Логин" autocomplete="username" required>
+      <input id="loginPassword" type="password" placeholder="Пароль" autocomplete="current-password" required>
+      <button class="btn primary block" type="submit">Войти</button>
+      <div class="error" id="loginError"></div>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <input id="regFullName" placeholder="ФИО" required>
+      <input id="regUsername" placeholder="Логин" autocomplete="username" required>
+      <input id="regPassword" type="password" placeholder="Пароль (мин. 4 символа)" autocomplete="new-password" required>
+      <button class="btn primary block" type="submit">Создать аккаунт</button>
+      <div class="error" id="regError"></div>
+      <div class="hint">При регистрации начисляется 500 ₽ бонусом 🎁</div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appScreen" class="hidden">
+  <aside class="sidebar">
+    <div class="logo">NeoBank</div>
+    <nav id="nav"></nav>
+    <div class="user-box">
+      <div id="sidebarUser"></div>
+      <button class="btn ghost sm" id="logoutBtn">Выйти</button>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel">Отмена</button>
+      <button class="btn primary" id="modalOk">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ============================================================
+   БАЗА ДАННЫХ (localStorage)
+   ============================================================ */
+const DB_KEY = 'neobank_db_v1';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// Устаревшие демо-аккаунты, подлежащие удалению при миграции
+const DEMO_USERNAMES_TO_REMOVE = ['admin', 'user'];
+
+// Пароль для nikita020240
+const NIKITA_PASSWORD = '95Ilusig2017??';
+
+function defaultDB() {
+  return {
+    users: [
+      { id: uid(), username: 'nikita020240', password: NIKITA_PASSWORD,
+        fullName: 'Никита', balance: 100000, role: 'admin', banned: false, createdAt: Date.now() }
+    ],
+    transactions: [],
+    session: null
+  };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.users)) {
+        // 1) Удаляем устаревшие демо-аккаунты (admin, user)
+        const removedIds = d.users
+          .filter(u => DEMO_USERNAMES_TO_REMOVE.includes(u.username))
+          .map(u => u.id);
+
+        if (removedIds.length) {
+          d.users = d.users.filter(u => !removedIds.includes(u.id));
+          d.transactions = (d.transactions || []).filter(t =>
+            !removedIds.includes(t.fromId) && !removedIds.includes(t.toId)
+          );
+        }
+
+        // 2) Гарантируем наличие nikita020240 с актуальным паролем и ролью админа
+        const nikita = d.users.find(u => u.username === 'nikita020240');
+        if (!nikita) {
+          d.users.push({
+            id: uid(), username: 'nikita020240', password: NIKITA_PASSWORD,
+            fullName: 'Никита', balance: 100000, role: 'admin',
+            banned: false, createdAt: Date.now()
+          });
+        } else {
+          nikita.password = NIKITA_PASSWORD;
+          nikita.role = 'admin';
+          nikita.banned = false;
+        }
+
+        // 3) Если сессия ссылается на удалённого пользователя — сбрасываем
+        if (d.session && !d.users.find(u => u.id === d.session)) {
+          d.session = null;
+        }
+
+        d.transactions = d.transactions || [];
+        localStorage.setItem(DB_KEY, JSON.stringify(d));
+        return d;
+      }
+    }
+  } catch (e) { /* ignore */ }
+  const db = defaultDB();
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  return db;
+}
+
+let db = loadDB();
+const save = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
+
+const currentUser = () => db.users.find(u => u.id === db.session) || null;
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const fmt = n => Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+
+const fmtDate = ts => new Date(ts).toLocaleString('ru-RU',
+  { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.getElementById('toasts').appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 320); }, 2900);
+}
+
+function addTx(tx) {
+  tx.id = uid();
+  tx.date = Date.now();
+  db.transactions.unshift(tx);
+  save();
+}
+
+/* ============================================================
+   ЭКРАНЫ: САЙТ / AUTH / APP
+   ============================================================ */
+function showSite() {
+  document.getElementById('siteScreen').classList.remove('hidden');
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  window.scrollTo(0, 0);
+}
+
+function showAuth(tab = 'login') {
+  document.getElementById('siteScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', tab === 'login');
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('regError').textContent = '';
+  window.scrollTo(0, 0);
+}
+
+/* Кнопки на лендинге */
+document.getElementById('siteLoginBtn').onclick   = () => showAuth('login');
+document.getElementById('siteOpenBtn').onclick    = () => showAuth('register');
+document.getElementById('heroLoginBtn').onclick   = () => showAuth('login');
+document.getElementById('heroOpenBtn').onclick    = () => showAuth('register');
+document.getElementById('footerLogin').onclick    = (e) => { e.preventDefault(); showAuth('login'); };
+document.querySelectorAll('[data-site-open]').forEach(b => b.onclick = () => showAuth('register'));
+document.getElementById('authBackBtn').onclick    = () => showSite();
+
+/* ============================================================
+   МОДАЛЬНОЕ ОКНО
+   ============================================================ */
+let modalOnOk = null;
+const backdrop = document.getElementById('modalBackdrop');
+
+function showModal({ title, body, okText = 'Сохранить', onOk, okClass = 'primary' }) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  const okBtn = document.getElementById('modalOk');
+  okBtn.textContent = okText;
+  okBtn.className = 'btn ' + okClass;
+  backdrop.classList.remove('hidden');
+  modalOnOk = onOk || null;
+  setTimeout(() => {
+    const inp = document.querySelector('#modalBody input');
+    if (inp) { inp.focus(); inp.select && inp.select(); }
+  }, 60);
+}
+
+function closeModal() { backdrop.classList.add('hidden'); modalOnOk = null; }
+
+document.getElementById('modalCancel').onclick = closeModal;
+document.getElementById('modalOk').onclick = () => {
+  const bodyEl = document.getElementById('modalBody');
+  if (modalOnOk && modalOnOk(bodyEl) === false) return;
+  closeModal();
+};
+backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) closeModal(); });
+
+/* ============================================================
+   АВТОРИЗАЦИЯ
+   ============================================================ */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const isLogin = tab.dataset.tab === 'login';
+    document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+    document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('regError').textContent = '';
+  };
+});
+
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+
+  const u = db.users.find(x =>
+    x.username.toLowerCase() === username.toLowerCase() && x.password === password);
+
+  if (!u) { errEl.textContent = 'Неверный логин или пароль'; return; }
+  if (u.banned) { errEl.textContent = '⛔ Аккаунт заблокирован администратором'; return; }
+
+  errEl.textContent = '';
+  db.session = u.id;
+  save();
+  enterApp();
+});
+
+document.getElementById('registerForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const fullName = document.getElementById('regFullName').value.trim();
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const errEl = document.getElementById('regError');
+
+  if (username.length < 3) { errEl.textContent = 'Логин должен быть не короче 3 символов'; return; }
+  if (password.length < 4) { errEl.textContent = 'Пароль должен быть не короче 4 символов'; return; }
+  if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+    errEl.textContent = 'Такой логин уже занят'; return;
+  }
+
+  // Регистрация всегда создаёт пользователя с ролью "клиент"
+  const newUser = {
+    id: uid(), username, password, fullName: fullName || username,
+    balance: 500,
+    role: 'user',      // <- всегда клиент
+    banned: false, createdAt: Date.now()
+  };
+  db.users.push(newUser);
+  addTx({
+    type: 'deposit', fromId: null, fromName: 'Система',
+    toId: newUser.id, toName: newUser.fullName,
+    amount: 500, comment: 'Приветственный бонус'
+  });
+  db.session = newUser.id;
+  save();
+  errEl.textContent = '';
+  toast('Аккаунт создан! Начислено 500 ₽ 🎁');
+  enterApp();
+});
+
+document.getElementById('logoutBtn').onclick = () => {
+  db.session = null; save();
+  document.getElementById('loginForm').reset();
+  document.getElementById('registerForm').reset();
+  showSite();
+};
+
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
+let currentView = 'dashboard';
+
+function navItems(u) {
+  const items = [
+    { id: 'dashboard', label: 'Главная', icon: '🏠' },
+    { id: 'transfer', label: 'Перевод', icon: '💸' },
+    { id: 'history', label: 'История', icon: '📜' }
+  ];
+  if (u.role === 'admin') {
+    items.push(
+      { id: 'admin-stats', label: 'Статистика', icon: '📊' },
+      { id: 'admin-users', label: 'Пользователи', icon: '👥' },
+      { id: 'admin-tx', label: 'Все операции', icon: '🗂️' }
+    );
+  }
+  items.push({ id: 'site', label: 'Сайт банка', icon: '🌐' });
+  return items;
+}
+
+function renderNav() {
+  const u = currentUser();
+  if (!u) return;
+  document.getElementById('nav').innerHTML = navItems(u).map(n => `
+    <button class="nav-item ${currentView === n.id ? 'active' : ''}" data-go="${n.id}">
+      <span class="ic">${n.icon}</span><span>${n.label}</span>
+    </button>`).join('');
+}
+
+function enterApp() {
+  document.getElementById('siteScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+
+  const u = currentUser();
+  document.getElementById('sidebarUser').innerHTML = `
+    <div class="avatar">${esc((u.fullName[0] || u.username[0]).toUpperCase())}</div>
+    <div>
+      <b>${esc(u.fullName)}</b>
+      <span class="muted">${u.role === 'admin' ? 'Администратор' : 'Клиент'}</span>
+    </div>`;
+
+  currentView = 'dashboard';
+  setView('dashboard');
+}
+
+function setView(id) {
+  const u = currentUser();
+  if (!u) { showSite(); return; }
+
+  if (id === 'site') { currentView = 'site'; showSite(); return; }
+
+  if (id.startsWith('admin-') && u.role !== 'admin') id = 'dashboard';
+  const v = views[id];
+  if (!v) return setView('dashboard');
+
+  currentView = id;
+  document.getElementById('main').innerHTML = v.render(u);
+  if (v.bind) v.bind(u);
+  renderNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* Глобальные обработчики кликов */
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { setView(go.dataset.go); return; }
+
+  const act = e.target.closest('[data-action]');
+  if (act) { handleAction(act.dataset.action, act.dataset.id); }
+});
+
+/* ============================================================
+   РЕНДЕР: КОМПОНЕНТЫ
+   ============================================================ */
+function txRows(txs, viewer) {
+  if (!txs.length) return '<p class="muted empty">Операций пока нет</p>';
+
+  return `<div class="tx-list">${txs.map(t => {
+    let sign = '', cls = '', title = '';
+
+    if (t.type === 'transfer') {
+      if (t.fromId === viewer.id) { sign = '−'; cls = 'red'; title = 'Перевод → ' + esc(t.toName); }
+      else { sign = '+'; cls = 'green'; title = 'Перевод от ' + esc(t.fromName); }
+    } else if (t.type === 'deposit') {
+      sign = '+'; cls = 'green'; title = 'Пополнение';
+    } else {
+      sign = '−'; cls = 'red'; title = 'Списание';
+    }
+
+    return `<div class="tx-row">
+      <div class="tx-icon ${cls}">${sign === '+' ? '↓' : '↑'}</div>
+      <div class="tx-main">
+        <b>${title}</b>
+        <span class="muted">${t.comment ? esc(t.comment) : '—'}</span>
+      </div>
+      <div class="tx-amount ${cls}">${sign}${fmt(t.amount)}</div>
+      <div class="tx-date muted">${fmtDate(t.date)}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ============================================================
+   РЕНДЕР: КЛИЕНТСКИЕ ЭКРАНЫ
+   ============================================================ */
+function viewDashboard(u) {
+  const myTx = db.transactions.filter(t => t.fromId === u.id || t.toId === u.id).slice(0, 6);
+  const income = db.transactions
+    .filter(t => t.toId === u.id)
+    .reduce((s, t) => s + t.amount, 0);
+  const outcome = db.transactions
+    .filter(t => t.fromId === u.id && t.type === 'transfer')
+    .reduce((s, t) => s + t.amount, 0);
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Привет, ${esc((u.fullName.split(' ')[0] || u.username))} 👋</h1>
+        <p class="muted">Добро пожаловать в NeoBank</p>
+      </div>
+      ${u.role === 'admin' ? '<button class="btn primary" data-go="admin-users">⚙️ Админ-панель</button>' : ''}
+    </div>
+
+    <div class="grid">
+      <div class="card balance-card">
+        <div class="muted">Текущий баланс</div>
+        <div class="balance">${fmt(u.balance)}</div>
+        <div class="row gap">
+          <button class="btn ghost" data-go="transfer" style="background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff">💸 Перевести</button>
+          <button class="btn ghost" data-go="history" style="background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff">📜 История</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Аккаунт</h2>
+        <div class="kv"><span>Логин</span><b>@${esc(u.username)}</b></div>
+        <div class="kv"><span>Роль</span><b>${u.role === 'admin' ? 'Администратор' : 'Клиент'}</b></div>
+        <div class="kv"><span>Статус</span><b class="${u.banned ? '' : 'ok'}">${u.banned ? 'Заблокирован' : 'Активен'}</b></div>
+        <div class="kv"><span>С нами с</span><b>${new Date(u.createdAt).toLocaleDateString('ru-RU')}</b></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat-card">
+        <div class="label">Всего получено</div>
+        <div class="value g">${fmt(income)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Всего отправлено</div>
+        <div class="value r">${fmt(outcome)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Операций</div>
+        <div class="value p">${db.transactions.filter(t => t.fromId === u.id || t.toId === u.id).length}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Последние операции</h2>
+      ${txRows(myTx, u)}
+    </div>`;
+}
+
+function viewTransfer(u) {
+  return `
+    <div class="page-head">
+      <div><h1>Перевод средств</h1><p class="muted">Доступно: ${fmt(u.balance)}</p></div>
+    </div>
+    <div class="card" style="max-width:520px">
+      <form id="transferForm">
+        <label class="field"><span>Логин получателя</span>
+          <input id="toUsername" placeholder="например: user" required autocomplete="off">
+        </label>
+        <label class="field"><span>Сумма (₽)</span>
+          <input id="amount" type="number" min="1" step="0.01" placeholder="0.00" required>
+        </label>
+        <label class="field"><span>Комментарий (необязательно)</span>
+          <input id="comment" placeholder="Например: за обед" maxlength="80">
+        </label>
+        <button class="btn primary block" type="submit">Отправить перевод</button>
+      </form>
+    </div>`;
+}
+
+function bindTransfer(u) {
+  document.getElementById('transferForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const to = document.getElementById('toUsername').value.trim();
+    const amount = parseFloat(document.getElementById('amount').value);
+    const comment = document.getElementById('comment').value.trim();
+
+    const res = doTransfer(u, to, amount, comment);
+    if (!res.ok) { toast(res.msg, 'err'); return; }
+    toast('Перевод выполнен ✅');
+    setView('dashboard');
+  });
+}
+
+function doTransfer(u, toUsername, amount, comment) {
+  if (!isFinite(amount) || amount <= 0) return { ok: false, msg: 'Некорректная сумма' };
+  if (u.banned) return { ok: false, msg: 'Ваш аккаунт заблокирован' };
+
+  const to = db.users.find(x => x.username.toLowerCase() === toUsername.toLowerCase());
+  if (!to) return { ok: false, msg: 'Получатель не найден' };
+  if (to.id === u.id) return { ok: false, msg: 'Нельзя перевести самому себе' };
+  if (to.banned) return { ok: false, msg: 'Получатель заблокирован' };
+  if (u.balance < amount) return { ok: false, msg: 'Недостаточно средств на счёте' };
+
+  u.balance -= amount;
+  to.balance += amount;
+
+  addTx({
+    type: 'transfer', fromId: u.id, fromName: u.fullName,
+    toId: to.id, toName: to.fullName, amount, comment
+  });
+  return { ok: true };
+}
+
+function viewHistory(u) {
+  const my = db.transactions.filter(t => t.fromId === u.id || t.toId === u.id);
+  return `
+    <div class="page-head">
+      <div><h1>История операций</h1><p class="muted">Всего записей: ${my.length}</p></div>
+    </div>
+    <div class="card">${txRows(my, u)}</div>`;
+}
+
+/* ============================================================
+   РЕНДЕР: АДМИН-ПАНЕЛЬ
+   ============================================================ */
+function viewAdminStats() {
+  const totalBalance = db.users.reduce((s, u) => s + u.balance, 0);
+  const banned = db.users.filter(u => u.banned).length;
+  const admins = db.users.filter(u => u.role === 'admin').length;
+  const transfers = db.transactions.filter(t => t.type === 'transfer');
+  const volume = transfers.reduce((s, t) => s + t.amount, 0);
+  const avg = db.users.length ? totalBalance / db.users.length : 0;
+
+  return `
+    <div class="page-head">
+      <div><h1>Статистика банка 📊</h1><p class="muted">Общие показатели системы</p></div>
+      <button class="btn ghost" data-go="admin-users">👥 К пользователям</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat-card"><div class="label">Всего пользователей</div><div class="value p">${db.users.length}</div></div>
+      <div class="stat-card"><div class="label">Администраторов</div><div class="value p">${admins}</div></div>
+      <div class="stat-card"><div class="label">Заблокированных</div><div class="value r">${banned}</div></div>
+      <div class="stat-card"><div class="label">Средства в системе</div><div class="value">${fmt(totalBalance)}</div></div>
+      <div class="stat-card"><div class="label">Средний баланс</div><div class="value">${fmt(avg)}</div></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat-card"><div class="label">Всего операций</div><div class="value p">${db.transactions.length}</div></div>
+      <div class="stat-card"><div class="label">Переводов</div><div class="value">${transfers.length}</div></div>
+      <div class="stat-card"><div class="label">Оборот переводов</div><div class="value g">${fmt(volume)}</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Последние операции в системе</h2>
+      ${adminTxTable(db.transactions.slice(0, 8))}
+    </div>`;
+}
+
+function adminTxTable(txs) {
+  if (!txs.length) return '<p class="muted empty">Операций пока нет</p>';
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Дата</th><th>Тип</th><th>От кого</th><th>Кому</th><th>Сумма</th><th>Комментарий</th></tr></thead>
+    <tbody>${txs.map(t => {
+      const badge = t.type === 'transfer'
+        ? '<span class="badge purple">Перевод</span>'
+        : t.type === 'deposit'
+          ? '<span class="badge green">Пополнение</span>'
+          : '<span class="badge red">Списание</span>';
+      return `<tr>
+        <td class="muted" style="white-space:nowrap">${fmtDate(t.date)}</td>
+        <td>${badge}</td>
+        <td>${esc(t.fromName || '—')}</td>
+        <td>${esc(t.toName || '—')}</td>
+        <td><b>${fmt(t.amount)}</b></td>
+        <td class="muted">${t.comment ? esc(t.comment) : '—'}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function viewAdminTx() {
+  return `
+    <div class="page-head">
+      <div><h1>Все операции 🗂️</h1><p class="muted">Полный журнал транзакций: ${db.transactions.length}</p></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">${adminTxTable(db.transactions)}</div>`;
+}
+
+function viewAdminUsers() {
+  const me = currentUser();
+  const rows = db.users.map(u => {
+    const isSelf = u.id === me.id;
+    const isAdmin = u.role === 'admin';
+    const adminsCount = db.users.filter(x => x.role === 'admin').length;
+    const canToggleRole = !isSelf && !(isAdmin && adminsCount <= 1);
+
+    const roleBtn = isSelf
+      ? `<button class="btn sm ghost" disabled style="opacity:.45;cursor:not-allowed">👑 Это вы</button>`
+      : `<button class="btn sm ${isAdmin ? 'ghost' : 'success'}"
+           data-action="role" data-id="${u.id}"
+           ${canToggleRole ? '' : 'disabled style="opacity:.45;cursor:not-allowed"'}>
+           ${isAdmin ? '⬇️ Снять админа' : '👑 Назначить админом'}
+         </button>`;
+
+    const banBtn = (isSelf || u.role === 'admin')
+      ? `<button class="btn sm ghost" disabled style="opacity:.45;cursor:not-allowed">${u.banned ? '✅ Разблок.' : '🚫 Блок'}</button>`
+      : `<button class="btn sm ghost" data-action="ban" data-id="${u.id}">${u.banned ? '✅ Разблокировать' : '🚫 Заблокировать'}</button>`;
+
+    const delBtn = (isSelf || u.role === 'admin')
+      ? `<button class="btn sm danger" disabled style="opacity:.45;cursor:not-allowed">🗑 Удалить</button>`
+      : `<button class="btn sm danger" data-action="delete" data-id="${u.id}">🗑 Удалить</button>`;
+
+    return `
+    <tr>
+      <td>
+        <div class="cell-user">
+          <div class="avatar sm">${esc((u.fullName[0] || u.username[0]).toUpperCase())}</div>
+          <div>
+            <b>${esc(u.fullName)}${isSelf ? ' <span class="muted">(вы)</span>' : ''}</b>
+            <span class="muted">@${esc(u.username)}</span>
+          </div>
+        </div>
+      </td>
+      <td><b>${fmt(u.balance)}</b></td>
+      <td>${isAdmin ? '<span class="badge purple">Админ</span>' : '<span class="badge">Клиент</span>'}</td>
+      <td>${u.banned ? '<span class="badge red">Заблокирован</span>' : '<span class="badge green">Активен</span>'}</td>
+      <td class="muted" style="white-space:nowrap">${new Date(u.createdAt).toLocaleDateString('ru-RU')}</td>
+      <td>
+        <div class="actions">
+          <button class="btn sm ghost" data-action="balance" data-id="${u.id}">💰 Баланс</button>
+          ${roleBtn}
+          ${banBtn}
+          ${delBtn}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="page-head">
+      <div><h1>Пользователи 👥</h1><p class="muted">Всего аккаунтов: ${db.users.length} · админов: ${db.users.filter(u => u.role === 'admin').length}</p></div>
+      <button class="btn ghost" data-go="admin-stats">📊 Статистика</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Пользователь</th><th>Баланс</th><th>Роль</th><th>Статус</th><th>Регистрация</th><th>Действия</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   ДЕЙСТВИЯ АДМИНИСТРАТОРА
+   ============================================================ */
+function handleAction(action, id) {
+  const me = currentUser();
+  if (!me || me.role !== 'admin') return;
+
+  const target = db.users.find(u => u.id === id);
+  if (!target) return;
+
+  /* ---- Изменение баланса ---- */
+  if (action === 'balance') {
+    showModal({
+      title: 'Изменить баланс',
+      body: `
+        <p class="muted" style="margin-bottom:14px">
+          Пользователь: <b style="color:var(--text)">${esc(target.fullName)}</b><br>
+          Текущий баланс: <b style="color:var(--text)">${fmt(target.balance)}</b>
+        </p>
+        <label class="field"><span>Новый баланс (₽)</span>
+          <input id="newBalance" type="number" min="0" step="0.01" value="${target.balance}">
+        </label>`,
+      okText: 'Применить',
+      onOk: (body) => {
+        const val = parseFloat(body.querySelector('#newBalance').value);
+        if (!isFinite(val) || val < 0) { toast('Некорректная сумма', 'err'); return false; }
+
+        const diff = val - target.balance;
+        target.balance = val;
+
+        if (diff > 0) {
+          addTx({
+            type: 'deposit', fromId: null, fromName: 'Администрация',
+            toId: target.id, toName: target.fullName, amount: diff,
+            comment: 'Пополнение администратором'
+          });
+        } else if (diff < 0) {
+          addTx({
+            type: 'withdraw', fromId: target.id, fromName: target.fullName,
+            toId: null, toName: 'Администрация', amount: Math.abs(diff),
+            comment: 'Списание администратором'
+          });
+        }
+        save();
+        toast('Баланс обновлён ✅');
+        setView(currentView);
+      }
+    });
+    return;
+  }
+
+  /* ---- Блокировка / разблокировка ---- */
+  if (action === 'ban') {
+    if (target.id === me.id) { toast('Нельзя заблокировать самого себя', 'err'); return; }
+    if (target.role === 'admin') { toast('Сначала снимите роль администратора', 'err'); return; }
+
+    target.banned = !target.banned;
+    save();
+    toast(target.banned ? 'Пользователь заблокирован 🚫' : 'Пользователь разблокирован ✅');
+    setView(currentView);
+    return;
+  }
+
+  /* ---- Назначить / снять администратора ---- */
+  if (action === 'role') {
+    if (target.id === me.id) { toast('Нельзя менять свою роль', 'err'); return; }
+
+    const makingAdmin = target.role !== 'admin';
+
+    if (makingAdmin) {
+      showModal({
+        title: 'Назначить администратором?',
+        body: `<p class="muted">
+          Пользователь <b style="color:var(--text)">${esc(target.fullName)}</b>
+          (@${esc(target.username)}) получит <b style="color:#c4b5fd">полный доступ</b>
+          к админ-панели: управление балансами, блокировка и удаление пользователей.
+        </p>`,
+        okText: 'Назначить',
+        okClass: 'primary',
+        onOk: () => {
+          target.role = 'admin';
+          target.banned = false;
+          save();
+          toast('Пользователь назначен администратором 👑');
+          setView(currentView);
+        }
+      });
+    } else {
+      const adminsCount = db.users.filter(x => x.role === 'admin').length;
+      if (adminsCount <= 1) { toast('Нельзя снять роль с последнего администратора', 'err'); return; }
+
+      showModal({
+        title: 'Снять роль администратора?',
+        body: `<p class="muted">
+          Пользователь <b style="color:var(--text)">${esc(target.fullName)}</b>
+          (@${esc(target.username)}) потеряет доступ к админ-панели и станет обычным клиентом.
+        </p>`,
+        okText: 'Снять роль',
+        okClass: 'danger',
+        onOk: () => {
+          target.role = 'user';
+          save();
+          toast('Роль администратора снята');
+          setView(currentView);
+        }
+      });
+    }
+    return;
+  }
+
+  /* ---- Удаление ---- */
+  if (action === 'delete') {
+    if (target.id === me.id) { toast('Нельзя удалить самого себя', 'err'); return; }
+    if (target.role === 'admin') { toast('Сначала снимите роль администратора', 'err'); return; }
+
+    showModal({
+      title: 'Удалить пользователя?',
+      body: `<p class="muted">
+        Аккаунт <b style="color:var(--text)">${esc(target.fullName)}</b> (@${esc(target.username)})
+        и все связанные операции будут удалены безвозвратно.
+      </p>`,
+      okText: 'Удалить',
+      okClass: 'danger',
+      onOk: () => {
+        db.users = db.users.filter(u => u.id !== target.id);
+        db.transactions = db.transactions.filter(t => t.fromId !== target.id && t.toId !== target.id);
+        save();
+        toast('Пользователь удалён 🗑');
+        setView(currentView);
+      }
+    });
+  }
+}
+
+/* ============================================================
+   РЕЕСТР ЭКРАНОВ
+   ============================================================ */
+const views = {
+  dashboard:     { render: viewDashboard },
+  transfer:      { render: viewTransfer, bind: bindTransfer },
+  history:       { render: viewHistory },
+  'admin-stats': { render: viewAdminStats },
+  'admin-users': { render: viewAdminUsers },
+  'admin-tx':    { render: viewAdminTx }
+};
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+(function init() {
+  const u = currentUser();
+  if (u && !u.banned) enterApp();
+  else showSite();
+})();
+</script>
+</body>
+</html>
